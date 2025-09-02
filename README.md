@@ -482,3 +482,6 @@ Let's apply this to our entire app. We will create a universal schema that asks 
 
 
 Run the app one last time. Whether you ask for ASCII art or provide an image URL, the output will now be a clean, predictable JSON object. You have successfully enforced a response schema across multiple types of prompts!
+
+# More detailed blog post
+[Read more on blog post from Ivanna Kaceviča](https://itnext.io/exploring-interleaved-genai-output-smarter-text-and-image-generation-in-flutter-0f8d0875b420). Thanks!
