@@ -30,7 +30,7 @@ Before you begin, ensure you have the following installed:
 2. Type in any name
 3. Continue and activate Gemini
 4. You can disable Google Analytics if you want.
-5. Go to AI-Logic & click on `Get Started` to enable the free gemini SDK for your App.
+5. Go to AI-Logic & click on `Get Started` to enable the free gemini SDK for your App. (Please use the free Gemini Developer API)
 
 ## Step 1: Install Required Command Line Tools
 
