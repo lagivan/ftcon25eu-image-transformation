@@ -116,7 +116,7 @@ class GeminiService {
           break;
       }
 
-      final fullPrompt = '$transformationPrompt Also, tell me the dominant hex color of the new image.';
+      final fullPrompt = transformationPrompt;
 
       final content = [
         Content.multi([
@@ -131,20 +131,12 @@ class GeminiService {
       final inlineData = modelResponse.candidates.first.content.parts
           .whereType<InlineDataPart>()
           .firstOrNull;
-      final colorPart = modelResponse.candidates.first.content.parts
-          .whereType<TextPart>()
-          .firstOrNull;
-
-      // Regex to find a hex color code
-      final hexColorRegex = RegExp(r'#(?:[0-9a-fA-F]{3}){1,2}');
-      final hexColor = colorPart != null ? hexColorRegex.firstMatch(colorPart.text)?.group(0) : null;
 
       if (inlineData != null) {
         return {
           'imageBytes': inlineData.bytes,
           'prompt': transformationPrompt, // Return the original prompt
           'fullPrompt': fullPrompt, // Return the full prompt sent to the model
-          'color': hexColor, // Return the extracted color
         };
       } else {
         throw Exception('Model did not return an image.');

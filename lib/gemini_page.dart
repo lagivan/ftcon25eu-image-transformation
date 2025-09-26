@@ -21,18 +21,9 @@ class _MyGeminiPageState extends State<MyGeminiPage> {
   final GeminiService _geminiService = GeminiService();
   final List<ChatMessage> _messages = [];
   bool _isLoading = false;
-  Color _backgroundColor = Colors.white;
   ImageTool _selectedTool = ImageTool.random; // State for selected tool
 
   final _imageUrlRegex = RegExp(r'(https?://\S+\.(?:png|jpg|jpeg|webp))');
-
-  Color _colorFromHex(String hexColor) {
-    hexColor = hexColor.toUpperCase().replaceAll('#', '');
-    if (hexColor.length == 6) {
-      hexColor = 'FF' + hexColor;
-    }
-    return Color(int.parse(hexColor, radix: 16));
-  }
 
   Future<void> _sendMessage() async {
     final prompt = _promptController.text.trim();
@@ -53,7 +44,6 @@ class _MyGeminiPageState extends State<MyGeminiPage> {
         final Map<String, dynamic> transformResult = await _geminiService.transformImage(imageUrl, _selectedTool);
         final Uint8List? transformedImageBytes = transformResult['imageBytes'];
         final String? fullPrompt = transformResult['fullPrompt'];
-        final String? hexColor = transformResult['color'];
 
         setState(() {
           if (transformedImageBytes != null && fullPrompt != null) {
@@ -64,9 +54,6 @@ class _MyGeminiPageState extends State<MyGeminiPage> {
               transformedImageBytes: transformedImageBytes,
               modelPrompt: fullPrompt,
             ));
-          }
-          if (hexColor != null) {
-            _backgroundColor = _colorFromHex(hexColor);
           }
         });
       } else {
@@ -100,11 +87,8 @@ class _MyGeminiPageState extends State<MyGeminiPage> {
 
   @override
   Widget build(BuildContext context) {
-    return AnimatedContainer(
-      duration: const Duration(seconds: 1),
-      color: _backgroundColor,
-      child: Scaffold(
-        backgroundColor: Colors.transparent,
+    return Scaffold(
+        backgroundColor: Colors.grey[200], // Set static background color
         appBar: AppBar(
           backgroundColor: Theme.of(context).colorScheme.inversePrimary,
           title: Text(widget.title),
@@ -112,14 +96,21 @@ class _MyGeminiPageState extends State<MyGeminiPage> {
         body: Column(
           children: [
             Expanded(
-              child: ListView.builder(
-                padding: const EdgeInsets.all(16.0),
-                reverse: true,
-                itemCount: _messages.length,
-                itemBuilder: (context, index) {
-                  final message = _messages[_messages.length - 1 - index];
-                  return _buildMessageBubble(message);
-                },
+              child: Container(
+                margin: const EdgeInsets.all(8.0),
+                decoration: BoxDecoration(
+                  color: Colors.white,
+                  borderRadius: BorderRadius.circular(16.0),
+                ),
+                child: ListView.builder(
+                  padding: const EdgeInsets.all(16.0),
+                  reverse: true,
+                  itemCount: _messages.length,
+                  itemBuilder: (context, index) {
+                    final message = _messages[_messages.length - 1 - index];
+                    return _buildMessageBubble(message);
+                  },
+                ),
               ),
             ),
             if (_isLoading)
@@ -131,8 +122,7 @@ class _MyGeminiPageState extends State<MyGeminiPage> {
             _buildChatInput(),
           ],
         ),
-      ),
-    );
+      );
   }
 
   Widget _buildToolPalette() {
