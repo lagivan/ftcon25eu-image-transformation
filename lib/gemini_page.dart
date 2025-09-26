@@ -47,8 +47,13 @@ class _MyGeminiPageState extends State<MyGeminiPage> {
         });
 
         // Call the new image transformation service
-        final Uint8List transformedImageBytes = await _geminiService.transformImage(imageUrl);
+        final Map<String, dynamic> transformResult = await _geminiService.transformImage(imageUrl);
+        final Uint8List transformedImageBytes = transformResult['imageBytes'];
+        final String transformationPrompt = transformResult['prompt'];
+
         setState(() {
+          // Add Gemini's response text
+          _messages.add(ChatMessage(type: MessageType.text, sender: MessageSender.gemini, text: transformationPrompt));
           // Add Gemini's transformed image to chat
           _messages.add(ChatMessage(type: MessageType.image, sender: MessageSender.gemini, imageBytes: transformedImageBytes));
         });

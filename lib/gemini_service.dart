@@ -97,7 +97,7 @@ class GeminiService {
   }
 
   // New method to transform an image
-  Future<Uint8List> transformImage(String imageUrl) async {
+  Future<Map<String, dynamic>> transformImage(String imageUrl) async {
     try {
       final http.Response httpResponse = await http.get(Uri.parse(imageUrl));
       if (httpResponse.statusCode != 200) {
@@ -124,7 +124,10 @@ class GeminiService {
           .firstOrNull;
 
       if (inlineData != null) {
-        return inlineData.bytes;
+        return {
+          'imageBytes': inlineData.bytes,
+          'prompt': randomPrompt, // Return the prompt used
+        };
       } else {
         throw Exception('Model did not return an image.');
       }
