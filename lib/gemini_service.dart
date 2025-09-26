@@ -143,6 +143,7 @@ class GeminiService {
         return {
           'imageBytes': inlineData.bytes,
           'prompt': transformationPrompt, // Return the original prompt
+          'fullPrompt': fullPrompt, // Return the full prompt sent to the model
           'color': hexColor, // Return the extracted color
         };
       } else {

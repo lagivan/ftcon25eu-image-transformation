@@ -49,21 +49,21 @@ class _MyGeminiPageState extends State<MyGeminiPage> {
     try {
       if (match != null) {
         final imageUrl = match.group(0)!;
-        setState(() {
-          _messages.add(ChatMessage(type: MessageType.image, sender: MessageSender.user, imageUrl: imageUrl));
-        });
 
         final Map<String, dynamic> transformResult = await _geminiService.transformImage(imageUrl, _selectedTool);
         final Uint8List? transformedImageBytes = transformResult['imageBytes'];
-        final String? transformationPrompt = transformResult['prompt'];
+        final String? fullPrompt = transformResult['fullPrompt'];
         final String? hexColor = transformResult['color'];
 
         setState(() {
-          if (transformationPrompt != null) {
-            _messages.add(ChatMessage(type: MessageType.text, sender: MessageSender.gemini, text: transformationPrompt));
-          }
-          if (transformedImageBytes != null) {
-            _messages.add(ChatMessage(type: MessageType.image, sender: MessageSender.gemini, imageBytes: transformedImageBytes));
+          if (transformedImageBytes != null && fullPrompt != null) {
+            _messages.add(ChatMessage(
+              type: MessageType.comparison,
+              sender: MessageSender.gemini,
+              originalImageUrl: imageUrl,
+              transformedImageBytes: transformedImageBytes,
+              modelPrompt: fullPrompt,
+            ));
           }
           if (hexColor != null) {
             _backgroundColor = _colorFromHex(hexColor);
@@ -168,19 +168,39 @@ class _MyGeminiPageState extends State<MyGeminiPage> {
           color: isUser ? Colors.blue[100] : Colors.grey[200],
           borderRadius: BorderRadius.circular(16.0),
         ),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            if (message.type == MessageType.text)
-              Text(message.text!)
-            else if (message.imageUrl != null)
-              Image.network(message.imageUrl!)
-            else if (message.imageBytes != null)
-              Image.memory(message.imageBytes!)
-          ],
-        ),
+        child: _buildMessageContent(message),
       ),
     );
+  }
+
+  Widget _buildMessageContent(ChatMessage message) {
+    switch (message.type) {
+      case MessageType.text:
+        return Text(message.text!);
+      case MessageType.image:
+        if (message.imageUrl != null) return Image.network(message.imageUrl!);
+        if (message.imageBytes != null) return Image.memory(message.imageBytes!);
+        return const SizedBox.shrink();
+      case MessageType.comparison:
+        return Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            const Text('Original vs. Transformed', style: TextStyle(fontWeight: FontWeight.bold)),
+            const SizedBox(height: 8),
+            Row(
+              children: [
+                Expanded(child: Image.network(message.originalImageUrl!)),
+                const SizedBox(width: 8),
+                Expanded(child: Image.memory(message.transformedImageBytes!)),
+              ],
+            ),
+            const SizedBox(height: 8),
+            const Text('Model Prompt:', style: TextStyle(fontWeight: FontWeight.bold)),
+            const SizedBox(height: 4),
+            Text(message.modelPrompt!, style: const TextStyle(fontStyle: FontStyle.italic)),
+          ],
+        );
+    }
   }
 
   Widget _buildChatInput() {
