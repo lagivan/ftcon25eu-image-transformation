@@ -1,4 +1,5 @@
 // lib/gemini_service.dart
+import 'dart:math';
 import 'dart:typed_data';
 import 'package:firebase_ai/firebase_ai.dart';
 import 'package:http/http.dart' as http;
@@ -6,6 +7,17 @@ import 'package:http/http.dart' as http;
 class GeminiService {
   late final GenerativeModel _asciiArtModel;
   late final GenerativeModel _multimodalModel;
+
+  // Add a list of transformation prompts
+  final _transformationPrompts = [
+    "Apply a vintage sepia tone to this image.",
+    "Convert this image to a high-contrast black and white photo.",
+    "Give this image a futuristic, neon-noir aesthetic.",
+    "Reimagine this image in a vibrant, pop-art style.",
+    "Make this image look like an oil painting.",
+    "Apply a grainy, old film effect to this image.",
+    "Transform this image into a pixel art version.",
+  ];
 
   GeminiService() {
     // 1. Define a universal JSON schema for all responses
@@ -24,15 +36,15 @@ class GeminiService {
 
     // 3. Initialize the ASCII art model with the config
     _asciiArtModel = FirebaseAI.googleAI().generativeModel(
-      model: 'gemini-2.5-flash',
+      model: 'gemini-2.5-flash-image-preview',
       systemInstruction: Content.system('You are an ASCII art converter. You must respond in JSON format that adheres to the provided schema, providing a title and the ASCII art as content.'),
       generationConfig: config,
     );
 
-    // 4. Initialize the multimodal model with the same config
+    // 4. Initialize the multimodal model with a different config for image output
     _multimodalModel = FirebaseAI.googleAI().generativeModel(
-      model: 'gemini-2.5-flash',
-      generationConfig: config,
+      model: 'gemini-2.5-flash-image-preview',
+      // For image transformation, we expect image data back, not JSON.
     );
   }
 
@@ -63,11 +75,61 @@ class GeminiService {
         ])
       ];
 
-      final modelResponse = await _multimodalModel.generateContent(content);
+      // Re-use the multimodal model but expect a text (JSON) response here
+      final modelResponse = await FirebaseAI.googleAI().generativeModel(
+        model: 'gemini-2.5-flash-image-preview',
+        generationConfig: GenerationConfig(
+          responseMimeType: 'application/json',
+          responseSchema: Schema.object(
+            properties: {
+              'title': Schema.string(description: "A creative, short title for the content."),
+              'content': Schema.string(description: "The main generated content (e.g., ASCII art or image description)."),
+            },
+          ),
+        ),
+      ).generateContent(content);
+
       // Return the raw JSON string
       return modelResponse.text ?? '{"error": "Could not describe the image."}';
     } catch (e) {
       return '{"error": "Error analyzing image: ${e.toString()}"}';
+    }
+  }
+
+  // New method to transform an image
+  Future<Uint8List> transformImage(String imageUrl) async {
+    try {
+      final http.Response httpResponse = await http.get(Uri.parse(imageUrl));
+      if (httpResponse.statusCode != 200) {
+        throw Exception('Failed to load image from URL.');
+      }
+      final Uint8List imageBytes = httpResponse.bodyBytes;
+
+      // Select a random prompt
+      final randomPrompt = _transformationPrompts[Random().nextInt(_transformationPrompts.length)];
+
+      final content = [
+        Content.multi([
+          TextPart(randomPrompt),
+          // We assume the input is a JPEG, but this could be improved
+          InlineDataPart('image/jpeg', imageBytes),
+        ])
+      ];
+
+      final modelResponse = await _multimodalModel.generateContent(content);
+
+      // Extract the image data from the response
+      final inlineData = modelResponse.candidates.first.content.parts
+          .whereType<InlineDataPart>()
+          .firstOrNull;
+
+      if (inlineData != null) {
+        return inlineData.bytes;
+      } else {
+        throw Exception('Model did not return an image.');
+      }
+    } catch (e) {
+      throw Exception('Error transforming image: ${e.toString()}');
     }
   }
 }
