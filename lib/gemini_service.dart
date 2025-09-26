@@ -2,7 +2,10 @@
 import 'package:firebase_ai/firebase_ai.dart';
 
 class GeminiService {
-  final model = FirebaseAI.googleAI().generativeModel(model: 'gemini-2.5-flash');
+  final model = FirebaseAI.googleAI().generativeModel(
+    model: 'gemini-2.5-flash',
+    systemInstruction: Content.system('You are an ASCII art converter. Respond with only the ASCII art for the user\'s prompt, without any additional text or explanation.'),
+  );
 
   Future<String> generateContent(String prompt) async {
     try {
