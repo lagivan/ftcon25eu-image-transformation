@@ -26,6 +26,11 @@ Before you begin, ensure you have the following installed:
     * For iOS development, you'll need **Xcode**.
     * For Android development, you'll need **Android Studio**.
 * **A Firebase Project**: You should have an active Firebase project. If you don't have one, you can create one in the [Firebase console](https://console.firebase.google.com/).
+1. Create a new Firebase Project
+2. Type in any name
+3. Continue and activate Gemini
+4. You can disable Google Analytics if you want.
+5. Go to AI-Logic & click on `Get Started` to enable the free gemini SDK for your App.
 
 ## Step 1: Install Required Command Line Tools
 
@@ -74,14 +79,10 @@ This command will guide you through selecting the platforms you want to target a
 
 ## Step 4: Initialize Firebase in Your App
 
-1.  **Add the Firebase core plugin** to your project by running this command:
-    ```sh
-    flutter pub add firebase_core
-    ```
-2.  **Ensure your Firebase configuration is up-to-date** by running the configure command again:
-    ```sh
-    flutterfire configure
-    ```
+**Add the Firebase core plugin** to your project by running this command:
+```sh
+flutter pub add firebase_core
+```
 
 ## Step 5: Updating our main.dart File
 
