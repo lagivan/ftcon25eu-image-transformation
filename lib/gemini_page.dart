@@ -29,7 +29,7 @@ class _MyGeminiPageState extends State<MyGeminiPage> {
 
     String response;
     // Simple check to see if the prompt is a URL for a JPEG image
-    if (prompt.startsWith('http') && (prompt.endsWith('.jpg') || prompt.endsWith('.jpeg'))) {
+    if (prompt.startsWith('http') && (prompt.endsWith('.jpg') || prompt.endsWith('.jpeg') || prompt.endsWith('.webp'))) {
       response = await _geminiService.describeImage(prompt);
     } else {
       response = await _geminiService.getAsciiArt(prompt);
