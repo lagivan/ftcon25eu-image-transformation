@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "211737205927",
+    "project_id": "fluttercon-europe-2025-ai-side",
+    "storage_bucket": "fluttercon-europe-2025-ai-side.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:211737205927:android:7427d6ed62b0899ba90f82",
+        "android_client_info": {
+          "package_name": "com.example.ai_sidekick"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyBtPZtfEkJV11w0UGsI5akqnyZ5Q9AdsJQ"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
