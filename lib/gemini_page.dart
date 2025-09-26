@@ -18,18 +18,22 @@ class _MyGeminiPageState extends State<MyGeminiPage> {
   String _geminiResponse = '';
   bool _isLoading = false;
 
-  // This method now calls our service
   Future<void> _callGeminiAI() async {
-    if (_promptController.text.trim().isEmpty) return;
+    final prompt = _promptController.text.trim();
+    if (prompt.isEmpty) return;
 
     setState(() {
       _isLoading = true;
       _geminiResponse = '';
     });
 
-    final response = await _geminiService.generateContent(
-      _promptController.text.trim(),
-    );
+    String response;
+    // Simple check to see if the prompt is a URL for a JPEG image
+    if (prompt.startsWith('http') && (prompt.endsWith('.jpg') || prompt.endsWith('.jpeg'))) {
+      response = await _geminiService.describeImage(prompt);
+    } else {
+      response = await _geminiService.getAsciiArt(prompt);
+    }
 
     setState(() {
       _isLoading = false;
