@@ -2,8 +2,9 @@
 import 'dart:convert';
 import 'dart:typed_data';
 
-import 'package:ai_sidekick/chat_message.dart';
 import 'package:flutter/material.dart';
+import 'package:ai_sidekick/chat_message.dart';
+import 'package:ai_sidekick/image_tool.dart';
 import 'gemini_service.dart';
 
 class MyGeminiPage extends StatefulWidget {
@@ -20,9 +21,18 @@ class _MyGeminiPageState extends State<MyGeminiPage> {
   final GeminiService _geminiService = GeminiService();
   final List<ChatMessage> _messages = [];
   bool _isLoading = false;
+  Color _backgroundColor = Colors.white;
+  ImageTool _selectedTool = ImageTool.random; // State for selected tool
 
-  // Regular expression to detect image URLs
   final _imageUrlRegex = RegExp(r'(https?://\S+\.(?:png|jpg|jpeg|webp))');
+
+  Color _colorFromHex(String hexColor) {
+    hexColor = hexColor.toUpperCase().replaceAll('#', '');
+    if (hexColor.length == 6) {
+      hexColor = 'FF' + hexColor;
+    }
+    return Color(int.parse(hexColor, radix: 16));
+  }
 
   Future<void> _sendMessage() async {
     final prompt = _promptController.text.trim();
@@ -31,34 +41,35 @@ class _MyGeminiPageState extends State<MyGeminiPage> {
     _promptController.clear();
     setState(() {
       _isLoading = true;
-      // Add user message to chat
       _messages.add(ChatMessage(type: MessageType.text, sender: MessageSender.user, text: prompt));
     });
 
-    // Check if the prompt contains an image URL
     final match = _imageUrlRegex.firstMatch(prompt);
 
     try {
       if (match != null) {
         final imageUrl = match.group(0)!;
-        // Add user's image to chat
         setState(() {
           _messages.add(ChatMessage(type: MessageType.image, sender: MessageSender.user, imageUrl: imageUrl));
         });
 
-        // Call the new image transformation service
-        final Map<String, dynamic> transformResult = await _geminiService.transformImage(imageUrl);
-        final Uint8List transformedImageBytes = transformResult['imageBytes'];
-        final String transformationPrompt = transformResult['prompt'];
+        final Map<String, dynamic> transformResult = await _geminiService.transformImage(imageUrl, _selectedTool);
+        final Uint8List? transformedImageBytes = transformResult['imageBytes'];
+        final String? transformationPrompt = transformResult['prompt'];
+        final String? hexColor = transformResult['color'];
 
         setState(() {
-          // Add Gemini's response text
-          _messages.add(ChatMessage(type: MessageType.text, sender: MessageSender.gemini, text: transformationPrompt));
-          // Add Gemini's transformed image to chat
-          _messages.add(ChatMessage(type: MessageType.image, sender: MessageSender.gemini, imageBytes: transformedImageBytes));
+          if (transformationPrompt != null) {
+            _messages.add(ChatMessage(type: MessageType.text, sender: MessageSender.gemini, text: transformationPrompt));
+          }
+          if (transformedImageBytes != null) {
+            _messages.add(ChatMessage(type: MessageType.image, sender: MessageSender.gemini, imageBytes: transformedImageBytes));
+          }
+          if (hexColor != null) {
+            _backgroundColor = _colorFromHex(hexColor);
+          }
         });
       } else {
-        // Handle text-based prompts as before
         final String responseJson = await _geminiService.getAsciiArt(prompt);
         final responseData = jsonDecode(responseJson);
 
@@ -89,31 +100,59 @@ class _MyGeminiPageState extends State<MyGeminiPage> {
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      appBar: AppBar(
-        backgroundColor: Theme.of(context).colorScheme.inversePrimary,
-        title: Text(widget.title),
+    return AnimatedContainer(
+      duration: const Duration(seconds: 1),
+      color: _backgroundColor,
+      child: Scaffold(
+        backgroundColor: Colors.transparent,
+        appBar: AppBar(
+          backgroundColor: Theme.of(context).colorScheme.inversePrimary,
+          title: Text(widget.title),
+        ),
+        body: Column(
+          children: [
+            Expanded(
+              child: ListView.builder(
+                padding: const EdgeInsets.all(16.0),
+                reverse: true,
+                itemCount: _messages.length,
+                itemBuilder: (context, index) {
+                  final message = _messages[_messages.length - 1 - index];
+                  return _buildMessageBubble(message);
+                },
+              ),
+            ),
+            if (_isLoading)
+              const Padding(
+                padding: EdgeInsets.all(8.0),
+                child: CircularProgressIndicator(),
+              ),
+            _buildToolPalette(), // Add tool palette
+            _buildChatInput(),
+          ],
+        ),
       ),
-      body: Column(
-        children: [
-          Expanded(
-            child: ListView.builder(
-              padding: const EdgeInsets.all(16.0),
-              reverse: true, // To show latest messages at the bottom
-              itemCount: _messages.length,
-              itemBuilder: (context, index) {
-                final message = _messages[_messages.length - 1 - index];
-                return _buildMessageBubble(message);
-              },
-            ),
-          ),
-          if (_isLoading)
-            const Padding(
-              padding: EdgeInsets.all(8.0),
-              child: CircularProgressIndicator(),
-            ),
-          _buildChatInput(),
-        ],
+    );
+  }
+
+  Widget _buildToolPalette() {
+    return Padding(
+      padding: const EdgeInsets.symmetric(vertical: 8.0, horizontal: 16.0),
+      child: Wrap(
+        spacing: 8.0,
+        children: ImageTool.values.map((tool) {
+          return FilterChip(
+            label: Text(tool.name[0].toUpperCase() + tool.name.substring(1)),
+            selected: _selectedTool == tool,
+            onSelected: (selected) {
+              if (selected) {
+                setState(() {
+                  _selectedTool = tool;
+                });
+              }
+            },
+          );
+        }).toList(),
       ),
     );
   }

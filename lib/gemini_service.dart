@@ -3,6 +3,7 @@ import 'dart:math';
 import 'dart:typed_data';
 import 'package:firebase_ai/firebase_ai.dart';
 import 'package:http/http.dart' as http;
+import 'package:ai_sidekick/image_tool.dart';
 
 class GeminiService {
   late final GenerativeModel _asciiArtModel;
@@ -97,7 +98,7 @@ class GeminiService {
   }
 
   // New method to transform an image
-  Future<Map<String, dynamic>> transformImage(String imageUrl) async {
+  Future<Map<String, dynamic>> transformImage(String imageUrl, ImageTool tool) async {
     try {
       final http.Response httpResponse = await http.get(Uri.parse(imageUrl));
       if (httpResponse.statusCode != 200) {
@@ -105,28 +106,44 @@ class GeminiService {
       }
       final Uint8List imageBytes = httpResponse.bodyBytes;
 
-      // Select a random prompt
-      final randomPrompt = _transformationPrompts[Random().nextInt(_transformationPrompts.length)];
+      String transformationPrompt;
+      switch (tool) {
+        case ImageTool.random:
+          transformationPrompt = _transformationPrompts[Random().nextInt(_transformationPrompts.length)];
+          break;
+        case ImageTool.superhero:
+          transformationPrompt = 'Your task is to transform an image. Identify the living being in the user\'s image and redraw them as a superhero. The output should be the new image.';
+          break;
+      }
+
+      final fullPrompt = '$transformationPrompt Also, tell me the dominant hex color of the new image.';
 
       final content = [
         Content.multi([
-          TextPart(randomPrompt),
-          // We assume the input is a JPEG, but this could be improved
+          TextPart(fullPrompt),
           InlineDataPart('image/jpeg', imageBytes),
         ])
       ];
 
       final modelResponse = await _multimodalModel.generateContent(content);
 
-      // Extract the image data from the response
+      // Extract the image data and text from the response
       final inlineData = modelResponse.candidates.first.content.parts
           .whereType<InlineDataPart>()
           .firstOrNull;
+      final colorPart = modelResponse.candidates.first.content.parts
+          .whereType<TextPart>()
+          .firstOrNull;
+
+      // Regex to find a hex color code
+      final hexColorRegex = RegExp(r'#(?:[0-9a-fA-F]{3}){1,2}');
+      final hexColor = colorPart != null ? hexColorRegex.firstMatch(colorPart.text)?.group(0) : null;
 
       if (inlineData != null) {
         return {
           'imageBytes': inlineData.bytes,
-          'prompt': randomPrompt, // Return the prompt used
+          'prompt': transformationPrompt, // Return the original prompt
+          'color': hexColor, // Return the extracted color
         };
       } else {
         throw Exception('Model did not return an image.');
