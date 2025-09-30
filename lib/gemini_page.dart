@@ -145,21 +145,14 @@ class _MyGeminiPageState extends State<MyGeminiPage> {
         body: Column(
           children: [
             Expanded(
-              child: Container(
-                margin: const EdgeInsets.all(8.0),
-                decoration: BoxDecoration(
-                  color: Colors.white,
-                  borderRadius: BorderRadius.circular(16.0),
-                ),
-                child: ListView.builder(
-                  padding: const EdgeInsets.all(16.0),
-                  reverse: false,
-                  itemCount: _messages.length,
-                  itemBuilder: (context, index) {
-                    final message = _messages[index];
-                    return _buildMessageBubble(message);
-                  },
-                ),
+              child: ListView.builder(
+                padding: const EdgeInsets.all(16.0),
+                reverse: false,
+                itemCount: _messages.length,
+                itemBuilder: (context, index) {
+                  final message = _messages[index];
+                  return _buildMessageBubble(message);
+                },
               ),
             ),
             _buildToolPalette(),
