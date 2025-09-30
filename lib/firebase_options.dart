@@ -83,4 +83,5 @@ class DefaultFirebaseOptions {
     authDomain: 'fluttercon-europe-2025-ai-side.firebaseapp.com',
     storageBucket: 'fluttercon-europe-2025-ai-side.firebasestorage.app',
   );
+
 }

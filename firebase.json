@@ -1,1 +1,55 @@
-{"flutter":{"platforms":{"android":{"default":{"projectId":"fluttercon-europe-2025-ai-side","appId":"1:211737205927:android:7427d6ed62b0899ba90f82","fileOutput":"android/app/google-services.json"}},"ios":{"default":{"projectId":"fluttercon-europe-2025-ai-side","appId":"1:211737205927:ios:8472713158e904d7a90f82","uploadDebugSymbols":false,"fileOutput":"ios/Runner/GoogleService-Info.plist"}},"macos":{"default":{"projectId":"fluttercon-europe-2025-ai-side","appId":"1:211737205927:ios:8472713158e904d7a90f82","uploadDebugSymbols":false,"fileOutput":"macos/Runner/GoogleService-Info.plist"}},"dart":{"lib/firebase_options.dart":{"projectId":"fluttercon-europe-2025-ai-side","configurations":{"android":"1:211737205927:android:7427d6ed62b0899ba90f82","ios":"1:211737205927:ios:8472713158e904d7a90f82","macos":"1:211737205927:ios:8472713158e904d7a90f82","web":"1:211737205927:web:3edb51d2e86c21e5a90f82","windows":"1:211737205927:web:77ce79160d94c073a90f82"}}}}}}
+{
+  "flutter": {
+    "platforms": {
+      "android": {
+        "default": {
+          "projectId": "fluttercon-europe-2025-ai-side",
+          "appId": "1:211737205927:android:7427d6ed62b0899ba90f82",
+          "fileOutput": "android/app/google-services.json"
+        }
+      },
+      "ios": {
+        "default": {
+          "projectId": "fluttercon-europe-2025-ai-side",
+          "appId": "1:211737205927:ios:8472713158e904d7a90f82",
+          "uploadDebugSymbols": false,
+          "fileOutput": "ios/Runner/GoogleService-Info.plist"
+        }
+      },
+      "macos": {
+        "default": {
+          "projectId": "fluttercon-europe-2025-ai-side",
+          "appId": "1:211737205927:ios:8472713158e904d7a90f82",
+          "uploadDebugSymbols": false,
+          "fileOutput": "macos/Runner/GoogleService-Info.plist"
+        }
+      },
+      "dart": {
+        "lib/firebase_options.dart": {
+          "projectId": "fluttercon-europe-2025-ai-side",
+          "configurations": {
+            "android": "1:211737205927:android:7427d6ed62b0899ba90f82",
+            "ios": "1:211737205927:ios:8472713158e904d7a90f82",
+            "macos": "1:211737205927:ios:8472713158e904d7a90f82",
+            "web": "1:211737205927:web:3edb51d2e86c21e5a90f82",
+            "windows": "1:211737205927:web:77ce79160d94c073a90f82"
+          }
+        }
+      }
+    }
+  },
+  "hosting": {
+    "public": "build/web",
+    "ignore": [
+      "firebase.json",
+      "**/.*",
+      "**/node_modules/**"
+    ],
+    "rewrites": [
+      {
+        "source": "**",
+        "destination": "/index.html"
+      }
+    ]
+  }
+}
