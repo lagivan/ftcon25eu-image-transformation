@@ -6,7 +6,6 @@ import 'package:http/http.dart' as http;
 import 'package:ai_sidekick/image_tool.dart';
 
 class GeminiService {
-  late final GenerativeModel _asciiArtModel;
   late final GenerativeModel _multimodalModel;
 
   // Add a list of transformation prompts
@@ -21,42 +20,11 @@ class GeminiService {
   ];
 
   GeminiService() {
-    // 1. Define a universal JSON schema for all responses
-    final responseSchema = Schema.object(
-      properties: {
-        'title': Schema.string(description: "A creative, short title for the content."),
-        'content': Schema.string(description: "The main generated content (e.g., ASCII art or image description)."),
-      },
-    );
-
-    // 2. Create a single generation config to enforce JSON output
-    final config = GenerationConfig(
-      responseMimeType: 'application/json',
-      responseSchema: responseSchema,
-    );
-
-    // 3. Initialize the ASCII art model with the config
-    _asciiArtModel = FirebaseAI.googleAI().generativeModel(
-      model: 'gemini-2.5-flash-image-preview',
-      systemInstruction: Content.system('You are an ASCII art converter. You must respond in JSON format that adheres to the provided schema, providing a title and the ASCII art as content.'),
-      generationConfig: config,
-    );
-
-    // 4. Initialize the multimodal model with a different config for image output
+    // Initialize the multimodal model with a different config for image output
     _multimodalModel = FirebaseAI.googleAI().generativeModel(
       model: 'gemini-2.5-flash-image-preview',
       // For image transformation, we expect image data back, not JSON.
     );
-  }
-
-  Future<String> getAsciiArt(String prompt) async {
-    try {
-      final response = await _asciiArtModel.generateContent([Content.text(prompt)]);
-      // Return the raw JSON string
-      return response.text ?? '{"error": "No response from model"}';
-    } catch (e) {
-      return '{"error": "${e.toString()}"}';
-    }
   }
 
   Future<String> describeImage(String imageUrl) async {
@@ -112,7 +80,7 @@ class GeminiService {
           transformationPrompt = _transformationPrompts[Random().nextInt(_transformationPrompts.length)];
           break;
         case ImageTool.superhero:
-          transformationPrompt = 'Your task is to transform an image. Identify the living being in the user\'s image and redraw them as a superhero. The output should be the new image.';
+          transformationPrompt = 'Your task is to transform an image. Identify living beings in the user\'s image and redraw them as superheros. The output should be the new image.';
           break;
       }
 

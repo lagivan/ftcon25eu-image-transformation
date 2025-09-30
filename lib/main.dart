@@ -16,12 +16,12 @@ class MyApp extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return MaterialApp(
-      title: 'Gemini AI Showcase',
+      title: 'Image Transformation',
       theme: ThemeData(
         colorScheme: ColorScheme.fromSeed(seedColor: Colors.deepPurple),
         useMaterial3: true,
       ),
-      home: const MyGeminiPage(title: 'Gemini AI Showcase'),
+      home: const MyGeminiPage(title: 'Image Transformation'),
     );
   }
 }

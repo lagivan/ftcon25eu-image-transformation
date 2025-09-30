@@ -57,15 +57,13 @@ class _MyGeminiPageState extends State<MyGeminiPage> {
           }
         });
       } else {
-        final String responseJson = await _geminiService.getAsciiArt(prompt);
-        final responseData = jsonDecode(responseJson);
-
-        if (responseData.containsKey('error')) {
-          throw Exception(responseData['error']);
-        }
-
+        // If no image URL is found, show a message
         setState(() {
-          _messages.add(ChatMessage(type: MessageType.text, sender: MessageSender.gemini, text: responseData['content'] ?? 'No content'));
+          _messages.add(ChatMessage(
+            type: MessageType.text,
+            sender: MessageSender.gemini,
+            text: 'Please provide a valid image URL.',
+          ));
         });
       }
     } catch (e) {
@@ -202,7 +200,7 @@ class _MyGeminiPageState extends State<MyGeminiPage> {
             child: TextField(
               controller: _promptController,
               decoration: const InputDecoration(
-                hintText: 'Enter a prompt or image URL...',
+                hintText: 'Paste the image URL...',
                 border: OutlineInputBorder(),
               ),
               onSubmitted: (_) => _sendMessage(),
