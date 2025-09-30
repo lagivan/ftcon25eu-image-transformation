@@ -1,8 +1,7 @@
 // lib/gemini_page.dart
-import 'dart:convert';
 import 'dart:typed_data';
-
 import 'package:flutter/material.dart';
+import 'package:image_picker/image_picker.dart';
 import 'package:ai_sidekick/chat_message.dart';
 import 'package:ai_sidekick/image_tool.dart';
 import 'gemini_service.dart';
@@ -21,9 +20,46 @@ class _MyGeminiPageState extends State<MyGeminiPage> {
   final GeminiService _geminiService = GeminiService();
   final List<ChatMessage> _messages = [];
   bool _isLoading = false;
-  ImageTool _selectedTool = ImageTool.random; // State for selected tool
+  ImageTool _selectedTool = ImageTool.random;
+  final ImagePicker _picker = ImagePicker();
 
   final _imageUrlRegex = RegExp(r'(https?://\S+\.(?:png|jpg|jpeg|webp))');
+
+  Future<void> _pickAndTransformImage() async {
+    final XFile? image = await _picker.pickImage(source: ImageSource.gallery);
+    if (image == null) return;
+
+    setState(() {
+      _isLoading = true;
+    });
+
+    try {
+      final Uint8List imageBytes = await image.readAsBytes();
+      final Map<String, dynamic> transformResult = await _geminiService.transformImageFromBytes(imageBytes, _selectedTool);
+      final Uint8List? transformedImageBytes = transformResult['imageBytes'];
+      final String? fullPrompt = transformResult['fullPrompt'];
+
+      setState(() {
+        if (transformedImageBytes != null && fullPrompt != null) {
+          _messages.add(ChatMessage(
+            type: MessageType.comparison,
+            sender: MessageSender.gemini,
+            originalImageBytes: imageBytes,
+            transformedImageBytes: transformedImageBytes,
+            modelPrompt: fullPrompt,
+          ));
+        }
+      });
+    } catch (e) {
+      setState(() {
+        _messages.add(ChatMessage(type: MessageType.text, sender: MessageSender.gemini, text: "Error: ${e.toString()}"));
+      });
+    } finally {
+      setState(() {
+        _isLoading = false;
+      });
+    }
+  }
 
   Future<void> _sendMessage() async {
     final prompt = _promptController.text.trim();
@@ -57,7 +93,6 @@ class _MyGeminiPageState extends State<MyGeminiPage> {
           }
         });
       } else {
-        // If no image URL is found, show a message
         setState(() {
           _messages.add(ChatMessage(
             type: MessageType.text,
@@ -86,7 +121,7 @@ class _MyGeminiPageState extends State<MyGeminiPage> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-        backgroundColor: Colors.grey[200], // Set static background color
+        backgroundColor: Colors.grey[200],
         appBar: AppBar(
           backgroundColor: Theme.of(context).colorScheme.inversePrimary,
           title: Text(widget.title),
@@ -116,7 +151,7 @@ class _MyGeminiPageState extends State<MyGeminiPage> {
                 padding: EdgeInsets.all(8.0),
                 child: CircularProgressIndicator(),
               ),
-            _buildToolPalette(), // Add tool palette
+            _buildToolPalette(),
             _buildChatInput(),
           ],
         ),
@@ -177,7 +212,11 @@ class _MyGeminiPageState extends State<MyGeminiPage> {
             const SizedBox(height: 8),
             Row(
               children: [
-                Expanded(child: Image.network(message.originalImageUrl!)),
+                Expanded(
+                  child: message.originalImageBytes != null
+                      ? Image.memory(message.originalImageBytes!)
+                      : Image.network(message.originalImageUrl!),
+                ),
                 const SizedBox(width: 8),
                 Expanded(child: Image.memory(message.transformedImageBytes!)),
               ],
@@ -196,6 +235,10 @@ class _MyGeminiPageState extends State<MyGeminiPage> {
       padding: const EdgeInsets.all(8.0),
       child: Row(
         children: [
+          IconButton(
+            icon: const Icon(Icons.add_photo_alternate_outlined),
+            onPressed: _isLoading ? null : _pickAndTransformImage,
+          ),
           Expanded(
             child: TextField(
               controller: _promptController,
