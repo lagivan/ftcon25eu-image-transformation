@@ -9,7 +9,7 @@ class GeminiService {
 
   GeminiService() {
     _multimodalModel = FirebaseAI.googleAI().generativeModel(
-      model: 'gemini-2.5-flash-image-preview',
+      model: 'gemini-2.5-flash-image',
     );
   }
 
