@@ -41,7 +41,7 @@ class DefaultFirebaseOptions {
   }
 
   static const FirebaseOptions web = FirebaseOptions(
-    apiKey: 'AIzaSyDXU51cjJ-KZd6MzKRgPVhuynJk31lUWI8',
+    apiKey: 'AIzaSyDmt2EirhfjcHOD3_G7VOIb2BsECmqXCDU',
     appId: '1:211737205927:web:3edb51d2e86c21e5a90f82',
     messagingSenderId: '211737205927',
     projectId: 'fluttercon-europe-2025-ai-side',
@@ -76,7 +76,7 @@ class DefaultFirebaseOptions {
   );
 
   static const FirebaseOptions windows = FirebaseOptions(
-    apiKey: 'AIzaSyDXU51cjJ-KZd6MzKRgPVhuynJk31lUWI8',
+    apiKey: 'AIzaSyDmt2EirhfjcHOD3_G7VOIb2BsECmqXCDU',
     appId: '1:211737205927:web:77ce79160d94c073a90f82',
     messagingSenderId: '211737205927',
     projectId: 'fluttercon-europe-2025-ai-side',
